@@ -9,6 +9,7 @@ with lib;
         type = types.listOf (types.enum [
           "developer"
           "cad"
+          "llm"
           "media"
           "server"
           "gaming"

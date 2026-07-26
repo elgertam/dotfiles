@@ -4,7 +4,7 @@
   imports = [ ./shared.nix ];
 
   machine = {
-    roles = [ "personal" "developer" "cad" ];
+    roles = [ "personal" "developer" "cad" "llm" ];
     taints = [ ]; # No restrictions
     profile = "full";
     hardware = {

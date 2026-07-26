@@ -41,8 +41,13 @@
     PIPENV_VENV_IN_PROJECT = 1;
     NPM_CONFIG_PREFIX = "$HOME/.npm-global";
   } // (lib.optionalAttrs pkgs.stdenvNoCC.isDarwin {
-    # macOS-specific: Podman machine socket
-    DOCKER_HOST = "unix:///tmp/podman/podman-machine-default-api.sock";
+    # macOS-specific: Podman machine socket.
+    # Use podman's own stable per-user symlink, which always tracks the
+    # running machine's API socket. Do NOT hardcode the ephemeral
+    # $TMPDIR/podman/...-api.sock path (it moved in podman 5.x), and avoid
+    # /var/run/docker.sock since Docker Desktop is also installed and contends
+    # for it. $HOME is expanded by the shell when hm-session-vars.sh is sourced.
+    DOCKER_HOST = "unix://$HOME/.local/share/containers/podman/machine/podman.sock";
   }) // (lib.optionalAttrs pkgs.stdenvNoCC.isLinux {
     # Linux-specific: Native podman socket
     DOCKER_HOST = "unix:///run/user/1000/podman/podman.sock";

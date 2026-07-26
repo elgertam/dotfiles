@@ -213,14 +213,21 @@ in
             "/bin/bash"
             "-c"
             ''
-              # Start podman machine if not already running
+              # Start podman machine if not already running.
+              # Runs at boot (RunAtLoad) and re-checks every StartInterval seconds,
+              # so the machine is brought back up if it stops after boot (sleep,
+              # crash, or being stopped by another podman/Podman Desktop).
               if ! ${pkgs.podman}/bin/podman machine list --format json | ${pkgs.jq}/bin/jq -r '.[].Running' | grep -q true; then
+                echo "[$(date)] podman machine not running — starting"
                 ${pkgs.podman}/bin/podman machine start
               fi
             ''
           ];
           RunAtLoad = true;
           KeepAlive = false;
+          # Re-run the check periodically. launchd coalesces ticks while a start
+          # is in progress, so overlapping starts can't race.
+          StartInterval = 120;
           StandardOutPath = "/tmp/podman-machine.log";
           StandardErrorPath = "/tmp/podman-machine.log";
           EnvironmentVariables = {
@@ -253,6 +260,11 @@ in
                   sleep 2
                 done
                 ${preStart}
+                # Remove any stale container left from a previous ungraceful
+                # shutdown. `podman run --rm` only cleans up on a normal exit, so
+                # if the machine was killed abruptly the old container keeps the
+                # name and blocks every retry with "name already in use".
+                ${pkgs.podman}/bin/podman rm -f ${name} 2>/dev/null || true
                 # Start the container
                 exec ${pkgs.podman}/bin/podman run --rm ${concatStringsSep " " podmanArgs}
               ''

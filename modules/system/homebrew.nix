@@ -6,7 +6,7 @@ with lib;
   config = {
     homebrew.enable = true;
     homebrew.global.brewfile = true;
-    homebrew.caskArgs.no_quarantine = true;
+    # homebrew.caskArgs.no_quarantine = true;
 
     # Custom tap for local cask definitions
     homebrew.taps = [
@@ -20,7 +20,7 @@ with lib;
     homebrew.casks = [
       # Productivity & Utilities
       "1password"
-      "adobe-acrobat-reader"
+      # "adobe-acrobat-reader"
       "appcleaner"
       "bartender"
       "thaw"
@@ -42,7 +42,6 @@ with lib;
       "zoom"
 
       # Office & Documents
-      "adobe-acrobat-reader"
       "microsoft-office"
       "notion"
 

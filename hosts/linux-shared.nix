@@ -9,6 +9,7 @@
     ../modules/system/linux-packages.nix
     ../modules/roles/developer.nix
     ../modules/roles/cad.nix
+    ../modules/roles/llm.nix
     ../modules/roles/personal.nix
     ../modules/podman-linux.nix
   ];

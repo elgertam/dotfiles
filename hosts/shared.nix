@@ -10,6 +10,7 @@
     ../modules/system/legacy-macos.nix
     ../modules/roles/developer.nix
     ../modules/roles/cad.nix
+    ../modules/roles/llm.nix
     ../modules/roles/personal.nix
     ../modules/podman-darwin.nix
   ];
