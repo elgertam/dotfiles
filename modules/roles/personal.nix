@@ -21,6 +21,7 @@ with lib;
       # Personal utilities
       "anydesk"
       "basictex"
+      "capcut"
       "macs-fan-control"
       "openrocket"
       "signal"

@@ -60,10 +60,10 @@
   } // (lib.optionalAttrs pkgs.stdenvNoCC.isDarwin {
     # macOS-specific aliases
     brew = if pkgs.system == "aarch64-darwin" then "/opt/homebrew/bin/brew" else "/usr/local/homebrew/bin/brew";
-    claude = "$HOME/.local/bin/claude --dangerously-skip-permissions";
+    claude = "$HOME/.local/bin/claude --allow-dangerously-skip-permissions";
   }) // (lib.optionalAttrs pkgs.stdenvNoCC.isLinux {
     # Linux-specific aliases
-    claude = "$HOME/.claude/local/claude --dangerously-skip-permissions";
+    claude = "$HOME/.claude/local/claude --allow-dangerously-skip-permissions";
     # Add clipboard utilities
     pbcopy = "xclip -selection clipboard";
     pbpaste = "xclip -selection clipboard -o";
@@ -149,19 +149,28 @@
     }
 
     set -o vi
+
+    if (( $+commands[anyenv] )); then
+      eval "$(anyenv init - zsh)"
+    fi
+
+    # VS Code (launched from the Dock) runs `zsh -i -l -c ...` with
+    # VSCODE_RESOLVING_ENVIRONMENT=1 just to capture PATH etc., and gives up
+    # after 10s -- which then breaks the direnv and Nix extensions. Skip
+    # interactive-only niceties that don't affect the environment.
+    if [[ -z "$VSCODE_RESOLVING_ENVIRONMENT" ]]; then
+      if (( $+commands[thefuck] )); then
+        eval "$(thefuck --alias)"
+      fi
+    fi
   '';
 
+  # ~/.zshenv runs for EVERY zsh -- including the non-interactive ones that
+  # scripts, direnv, and GUI apps spawn. Keep it to cheap PATH setup only;
+  # anything that forks a slow tool belongs in initContent (~/.zshrc).
   programs.zsh.envExtra = ''
-    if which cargo > /dev/null; then
+    if [ -f "$HOME/.cargo/env" ]; then
       . "$HOME/.cargo/env"
-    fi
-
-    if which thefuck > /dev/null; then
-      eval "$(thefuck --alias)"
-    fi
-
-    if which anyenv > /dev/null; then
-      eval "$(anyenv init - zsh)";
     fi
   '';
 

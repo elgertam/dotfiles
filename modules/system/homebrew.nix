@@ -33,6 +33,7 @@ with lib;
       "brave-browser"
       "chromium"
       "firefox"
+      "google-chrome"
       "microsoft-edge"
 
       # Communication

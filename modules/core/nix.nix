@@ -18,6 +18,9 @@
     # Enable useful system programs
     programs.zsh.enable = true;
     programs.zsh.enableCompletion = true;
+    # home-manager and oh-my-zsh already run compinit from ~/.zshrc; running
+    # it again from /etc/zshrc just slows every interactive shell down.
+    programs.zsh.enableGlobalCompInit = false;
     programs.direnv.enable = true;
     programs.nix-index.enable = true;
   };
